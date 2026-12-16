@@ -8,6 +8,7 @@
 <style>
 :root{--g:#163F32;--au:#B8904A;--bg:#F6F5F1}
 *{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden}
 body{font-family:Cairo,sans-serif;background:var(--bg);color:#14201c;line-height:1.7}
 header{background:var(--g);padding:14px;text-align:center;border-bottom:3px solid var(--au)}
 header img{width:min(340px,90%)}
@@ -38,7 +39,7 @@ input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;fo
 .total{background:var(--g);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;font-size:19px;margin:8px 0}
 .go{width:100%;background:var(--au);color:#fff;border:0;border-radius:30px;padding:14px;font-size:19px;font-weight:700}
 #msg{text-align:center;font-weight:700;margin-top:10px}
-.hp{position:absolute;left:-9999px}
+.hp{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 :focus-visible{outline:3px solid var(--au)}
 .about{margin-top:8px;background:none;border:1px solid var(--au);color:#fff;border-radius:20px;padding:6px 20px;font-weight:600}
 dialog{margin:auto;width:min(440px,92%);border:2px solid var(--au);border-radius:16px;padding:22px;text-align:center}dialog::backdrop{background:#0008}
