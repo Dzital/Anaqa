@@ -96,7 +96,7 @@ main{padding-bottom:90px}
 <script>
 // ===== ضع هنا بيانات الصفحة الجديدة =====
 var PIXEL_ID = '0000000000000000'; // ضع رقم البكسل مكان الأصفار
-var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGnu-frvDYUtfm5E0FsK154y2-AhM-0Fu4wAC-SD4IxvDDaFRpabL8jFyAlkSbhoQDuw/exec'; // رابط استقبال الطلبات
+var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjg0xPt_384bzBcqgM5115NM_mh9iaAAhOsaHBeeD_OslQQK6rXygoP13a6x7F0_jJWA/exec'; // رابط استقبال الطلبات
 // صور المنتج لكل لون: اكتب اسم الملف بين علامتي التنصيص بعد رفعه على قيت هاب، مثال: 'brown.webp'
 // إذا تُرك اللون فارغًا يظهر رسم القميص المؤقت بدل الصورة.
 var PHOTOS = {
@@ -155,13 +155,13 @@ $('f').onsubmit=async function(e){e.preventDefault();if(busy||$('hp').value)retu
  var o=h?null:(D.offices[w]||[])[$('office').value];
  if(h?!$('commune').value:!o)return say(h?'اختر البلدية.':'اختر المكتب.');
  if(!GOOGLE_SCRIPT_URL)return say('صفحة تجريبية: لم يُربط استقبال الطلبات بعد، ولم يُرسل شيء.');
- var total=price(pieces.length)+fee(),id='ord_'+Date.now()+'_'+ph,ref='AM'+Date.now().toString(36).toUpperCase(),
+ var total=price(pieces.length)+fee(),id='ord_'+Date.now()+'_'+ph,ref=(function(d,p){return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())})(new Date(),function(n){return ('0'+n).slice(-2)}),
  commune=h?$('commune').value:frCommune(w,o),
  addr=h?($('addr').value.trim()||commune):'STOPDESK - '+o[0];
  track('InitiateCheckout',{},id+'_ic');busy=true;$('go').disabled=true;say('جاري الإرسال...');
  try{await fetch(GOOGLE_SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({
  "reference commande":ref,"nom et prenom du destinataire":name,"telephone":ph,"telephone 2":ph2,"code wilaya":+w,"wilaya de livraison":D.wilayas[w-1][2],"commune de livraison":commune,"adresse de livraison":addr,
- "produit":'قميص - '+pieces.map(function(p){return C[p.c][0]+' '+p.s}).join(' + '),"poids (kg)":1,"montant du colis":total})});
+ "produit":'قميص - '+pieces.map(function(p){return C[p.c][0]+' '+p.s}).join(' + '),"poids (kg)":1,"montant du colis":total,"STOP DESK":h?'':'OUI'})});
  track('Lead',{value:total,currency:'DZD'},id+'_ld');track('Purchase',{value:total,currency:'DZD'},id+'_pr');
  $('f').reset();pieces=[{c:0,s:''}];shown=0;view();draw();places();say('تمّ تأكيد طلبك، سنتصل بك إن شاء الله.');
  }catch(err){say('تعذر الإرسال. تفقد الاتصال وأعد المحاولة.')}
