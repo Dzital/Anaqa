@@ -81,7 +81,7 @@ main{padding-bottom:90px}
 <label for="phone2">رقم احتياطي (اختياري)</label><input id="phone2" type="tel" maxlength="10" inputmode="numeric">
 <label for="w"><b class="req">*</b> الولاية</label><select id="w"></select>
 <label><b class="req">*</b> طريقة التوصيل</label><div class="radio"><label><input type="radio" name="m" value="office" checked>للمكتب</label><label><input type="radio" name="m" value="home">للمنزل</label></div>
-<div id="ob"><label for="office"><b class="req">*</b> المكتب</label><select id="office"></select><div id="info"></div></div>
+<div id="ob"><label for="office"><b class="req">*</b> المكتب</label><select id="office"></select></div>
 <div id="hb" hidden><label for="commune"><b class="req">*</b> البلدية</label><select id="commune"></select><label for="addr">العنوان (اختياري)</label><input id="addr"></div>
 </div>
 <div class="card">
@@ -134,11 +134,13 @@ function fill(el,first,list){el.innerHTML='';el.add(new Option(first,''));list.f
 fill($('w'),'اختر الولاية',D.wilayas.map(function(x){return [x[0]+' - '+x[1],x[0]]}));
 function places(){var w=$('w').value,off=D.offices[w]||[],x=D.price[w],noOffice=!!w&&(!off.length||x[1]==null);
  var r=document.querySelector('[value=office]');r.disabled=noOffice;if(noOffice)document.querySelector('[value=home]').checked=true;
- var h=method()=='home';$('hb').hidden=!h;$('ob').hidden=h;$('info').textContent='';
+ var h=method()=='home';$('hb').hidden=!h;$('ob').hidden=h;
  fill($('office'),'اختر المكتب',off.map(function(o,i){return ['مكتب '+o[3]+' - '+o[0],i]}));
  fill($('commune'),'اختر البلدية',(D.fr[w]||[]).map(function(f,i){var a=D.ar[w][i];return [a==f?f:a+' - '+f,f]}));sum()}
 $('w').onchange=places;[].forEach.call(document.querySelectorAll('[name=m]'),function(r){r.onchange=places});
-$('office').onchange=function(){var o=(D.offices[$('w').value]||[])[this.value],i=$('info');i.textContent=o?o[1]+' ':'';if(o&&o[2]){var a=document.createElement('a');a.href=o[2];a.target='_blank';a.textContent='عرض على الخريطة';i.appendChild(a)}};
+function frCommune(w,o){var ar=D.ar[w]||[],fr=D.fr[w]||[],n=o[3],b=-1,l=0;
+ ar.forEach(function(a,k){if(a&&(n==a||n.indexOf(a)>-1)&&a.length>l){b=k;l=a.length}});
+ return b>-1&&fr[b]?fr[b]:D.wilayas[w-1][2]}
 function say(t){$('msg').textContent=t}
 ['phone','phone2'].forEach(function(id){var i=$(id),m=document.createElement('small');m.style.color='#b00020';i.after(m);
  var check=function(){m.textContent=i.value&&!/^0[567][0-9]{8}$/.test(i.value)?'أدخل 10 أرقام تبدأ بـ 05 أو 06 أو 07':''};
@@ -153,11 +155,13 @@ $('f').onsubmit=async function(e){e.preventDefault();if(busy||$('hp').value)retu
  var o=h?null:(D.offices[w]||[])[$('office').value];
  if(h?!$('commune').value:!o)return say(h?'اختر البلدية.':'اختر المكتب.');
  if(!GOOGLE_SCRIPT_URL)return say('صفحة تجريبية: لم يُربط استقبال الطلبات بعد، ولم يُرسل شيء.');
- var total=price(pieces.length)+fee(),id='ord_'+Date.now()+'_'+ph,intl=function(x){return x?'+213'+x.slice(1):''};
+ var total=price(pieces.length)+fee(),id='ord_'+Date.now()+'_'+ph,ref='AM'+Date.now().toString(36).toUpperCase(),
+ commune=h?$('commune').value:frCommune(w,o),
+ addr=h?($('addr').value.trim()||commune):'STOPDESK - '+o[0];
  track('InitiateCheckout',{},id+'_ic');busy=true;$('go').disabled=true;say('جاري الإرسال...');
  try{await fetch(GOOGLE_SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({
- "Nom Complet":name,"Téléphone 1":intl(ph),"Téléphone 2":intl(ph2),"Produit":'قميص - '+pieces.map(function(p){return C[p.c][0]+' '+p.s}).join(' + '),"Quantité":pieces.length,"Sku":"","Type de stock":"",
- "Adresse":h?$('addr').value.trim():'',"Wilaya":D.wilayas[w-1][2],"Commune":h?$('commune').value:'',"Prix total de la commande":total,"Note":"","ID":"","Stopdesk":h?'NON':'OUI',"Nom StopDesk":o?o[0]:'',"Date":new Date().toLocaleString('fr-FR'),"event_id":id})});
+ "reference commande":ref,"nom et prenom du destinataire":name,"telephone":ph,"telephone 2":ph2,"code wilaya":+w,"wilaya de livraison":D.wilayas[w-1][2],"commune de livraison":commune,"adresse de livraison":addr,
+ "produit":'قميص - '+pieces.map(function(p){return C[p.c][0]+' '+p.s}).join(' + '),"poids (kg)":1,"montant du colis":total})});
  track('Lead',{value:total,currency:'DZD'},id+'_ld');track('Purchase',{value:total,currency:'DZD'},id+'_pr');
  $('f').reset();pieces=[{c:0,s:''}];shown=0;view();draw();places();say('تمّ تأكيد طلبك، سنتصل بك إن شاء الله.');
  }catch(err){say('تعذر الإرسال. تفقد الاتصال وأعد المحاولة.')}
