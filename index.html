@@ -51,6 +51,7 @@ main{padding-bottom:90px}
 .soc a{display:flex;align-items:center;justify-content:center;gap:8px}
 .soc .fb{background:#1877F2}.soc .num{background:#25D366}
 .req{color:#d00000}
+#vc{text-align:center;font-size:12px;color:#777;margin-top:14px}
 </style>
 </head>
 <body>
@@ -92,11 +93,12 @@ main{padding-bottom:90px}
 </div>
 </form>
 <div class="soc"><a class="fb" href="https://www.facebook.com/share/1A6q3EEsvC/" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.5-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.25 0-1.63.78-1.63 1.57V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg><span>صفحتنا على فيسبوك</span></a><a class="num" href="https://wa.me/213696837676" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path fill="#fff" stroke="none" d="M8.5 7.5c.5-.5 1.2-.3 1.4.2l.8 1.9-.8 1.1c.8 1.6 1.9 2.7 3.5 3.4l.9-.9 2 .9c.3 1.4-.9 2.4-2.2 2.2-3.500-.6-6.300-3.800-6.400-6.500 0-1 .3-1.800.8-2.300z"/></svg><bdi>0696837676</bdi></a></div>
+<p id="vc" hidden></p>
 </main>
 <script>
 // ===== ضع هنا بيانات الصفحة الجديدة =====
 var PIXEL_ID = '0000000000000000'; // ضع رقم البكسل مكان الأصفار
-var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjg0xPt_384bzBcqgM5115NM_mh9iaAAhOsaHBeeD_OslQQK6rXygoP13a6x7F0_jJWA/exec'; // رابط استقبال الطلبات
+var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxQgnwEKrdXTds_Z0vMe7isQSxIeD_wmRolEr4Ulbhpax2wzkUezWtvfOajGG3tMRLeog/exec'; // رابط استقبال الطلبات
 // صور المنتج لكل لون: اكتب اسم الملف بين علامتي التنصيص بعد رفعه على قيت هاب، مثال: 'brown.webp'
 // إذا تُرك اللون فارغًا يظهر رسم القميص المؤقت بدل الصورة.
 var PHOTOS = {
@@ -166,6 +168,10 @@ $('f').onsubmit=async function(e){e.preventDefault();if(busy||$('hp').value)retu
  $('f').reset();pieces=[{c:0,s:''}];shown=0;view();draw();places();say('تمّ تأكيد طلبك، سنتصل بك إن شاء الله.');
  }catch(err){say('تعذر الإرسال. تفقد الاتصال وأعد المحاولة.')}
  busy=false;$('go').disabled=false};
+(function(){if(!GOOGLE_SCRIPT_URL)return;var hit='1';
+ try{if(localStorage.getItem('seen'))hit='0';else localStorage.setItem('seen','1')}catch(e){}
+ fetch(GOOGLE_SCRIPT_URL+'?hit='+hit).then(function(r){return r.json()}).then(function(d){
+  if(d&&d.visits!=null){$('vc').textContent='عدد الزائرين: '+d.visits;$('vc').hidden=false}}).catch(function(){})})();
 view();draw();places();
 </script>
 </body>
