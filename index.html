@@ -51,6 +51,14 @@ main{padding-bottom:90px}
 .soc a{display:flex;align-items:center;justify-content:center;gap:8px}
 .soc .fb{background:#1877F2}.soc .num{background:#25D366}
 .req{color:#d00000}
+.sw{width:20px;height:20px;border-radius:50%;border:1px solid #0004;flex:none}
+.dd{position:relative;margin:6px 0}
+.ddb{width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ccc;border-radius:10px;padding:12px;font-size:16px;color:#14201c}
+.ddb i{margin-inline-start:auto;font-style:normal;color:#777}
+.ddl{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #ccc;border-radius:10px;box-shadow:0 6px 18px #0003;overflow:hidden}
+.ddo{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-bottom:1px solid #eee;background:#fff;font-size:16px;text-align:start;color:#14201c}
+.ddo:last-child{border-bottom:0}
+.ddo.on{background:#eef3f0;font-weight:700}
 #vc{text-align:center;font-size:12px;color:#777;margin-top:14px}
 </style>
 </head>
@@ -122,9 +130,13 @@ function view(){var c=C[shown];$('cname').textContent=c[0];
  $('view').innerHTML=PHOTOS[c[0]]?'<img src="'+PHOTOS[c[0]]+'" alt="قميص '+c[0]+'">':'<svg viewBox="0 0 200 300" role="img" aria-label="رسم قميص '+c[0]+'"><path fill="'+c[1]+'" stroke="#0004" d="M78 12Q100 24 122 12L152 28 186 150 162 158 140 80 158 290H42L60 80 38 158 14 150 48 28Z"/><path fill="none" stroke="#0005" d="M78 12Q100 24 122 12M94 20V130H106V20"/><g fill="#B8904A"><circle cx="100" cy="42" r="3"/><circle cx="100" cy="68" r="3"/><circle cx="100" cy="94" r="3"/></g></svg>';
  [].forEach.call($('dots').children,function(b,i){b.className='dot'+(i==shown?' on':'')})}
 C.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.style.background=c[1];b.title=c[0];b.setAttribute('aria-label',c[0]);b.onclick=function(){shown=i;pieces[0].c=i;view();draw()};$('dots').appendChild(b)});
+function closeDD(){[].forEach.call(document.querySelectorAll('.ddl'),function(l){l.hidden=true})}
+document.addEventListener('click',closeDD);
 function draw(){var box=$('pieces');box.innerHTML='';pieces.forEach(function(p,n){var d=document.createElement('div');d.className='piece';
- d.innerHTML='<label>القطعة '+(n+1)+' <b class="req">*</b></label><select aria-label="اللون">'+C.map(function(c,i){return '<option value="'+i+'"'+(i==p.c?' selected':'')+'>'+c[0]+'</option>'}).join('')+'</select><label><b class="req">*</b> المقاس</label><div class="sizes">'+['54','56','58','60'].map(function(s){return '<button type="button" class="sz'+(s==p.s?' on':'')+'">'+s+'</button>'}).join('')+'</div>';
- d.querySelector('select').onchange=function(){p.c=+this.value;shown=p.c;view()};
+ d.innerHTML='<label>القطعة '+(n+1)+' <b class="req">*</b></label><div class="dd"><button type="button" class="ddb" aria-haspopup="listbox"><span class="sw" style="background:'+C[p.c][1]+'"></span><span>'+C[p.c][0]+'</span><i>▾</i></button><div class="ddl" role="listbox" hidden>'+C.map(function(c,i){return '<button type="button" class="ddo'+(i==p.c?' on':'')+'" data-i="'+i+'"><span class="sw" style="background:'+c[1]+'"></span>'+c[0]+'</button>'}).join('')+'</div></div><label><b class="req">*</b> المقاس</label><div class="sizes">'+['54','56','58','60'].map(function(s){return '<button type="button" class="sz'+(s==p.s?' on':'')+'">'+s+'</button>'}).join('')+'</div>';
+ var btn=d.querySelector('.ddb'),list=d.querySelector('.ddl');
+ btn.onclick=function(ev){ev.stopPropagation();var o=list.hidden;closeDD();list.hidden=!o;btn.setAttribute('aria-expanded',o)};
+ [].forEach.call(list.children,function(b){b.onclick=function(){p.c=+b.dataset.i;shown=p.c;view();draw()}});
  [].forEach.call(d.querySelectorAll('.sz'),function(b){b.onclick=function(){p.s=b.textContent;draw()}});box.appendChild(d)});
  $('q').textContent=pieces.length;
  [].forEach.call(document.querySelectorAll('.offer'),function(o){o.classList.toggle('on',+o.dataset.q==pieces.length)});sum()}
